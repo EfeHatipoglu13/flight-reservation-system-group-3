@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% from "macros.html" import badge %}
+{% block title %}{{ flight.flight_no }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ flight.flight_no }} &middot; {{ flight.origin_city }} &rarr; {{ flight.destination_city }}</h1>
+    <div class="muted">{{ flight.airline_name }} &middot; {{ flight.model }} ({{ flight.registration_no }})</div>
+  </div>
+  <a href="{{ url_for('main.search', origin=flight.origin_code, destination=flight.destination_code, pax=search.pax, cabin=search.cabin) }}">&larr; Back to results</a>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h2>Flight details</h2>
+    <dl class="kv">
+      <dt>Status</dt><dd>{{ badge(flight.status) }}</dd>
+      <dt>Departure</dt><dd>{{ flight.departure_time|dt }} &middot; {{ flight.origin_code }}</dd>
+      <dt>Arrival</dt><dd>{{ flight.arrival_time|dt }} &middot; {{ flight.destination_code }}</dd>
+      <dt>Duration</dt><dd>{{ flight.duration_min|duration }}</dd>
+      <dt>Economy fare</dt><dd>{{ flight.economy_price|money }} &middot; {{ flight.economy_seats - flight.economy_sold }} seats left</dd>
+      <dt>Business fare</dt>
+      <dd>{% if flight.business_seats and flight.business_price is not none %}{{ flight.business_price|money }} &middot; {{ flight.business_seats - flight.business_sold }} seats left{% else %}No business cabin{% endif %}</dd>
+    </dl>
+    <p class="small muted">All times are local Türkiye time (UTC+3).</p>
+  </div>
+
+  <div class="card">
+    <h2>Book this flight</h2>
+    {% if not bookable %}
+      <p class="muted">This flight cannot be booked (status {{ flight.status|lower }} or already departed).</p>
+    {% elif session.role == 'CUSTOMER' %}
+      <form method="get" action="{{ url_for('customer.book', flight_id=flight.flight_id) }}">
+        <div class="grid grid-2">
+          <div class="field">
+            <label for="pax">Passengers</label>
+            <select id="pax" name="pax">{% for n in range(1, 5) %}<option value="{{ n }}" {{ 'selected' if search.pax == n }}>{{ n }}</option>{% endfor %}</select>
+          </div>
+          <div class="field">
+            <label for="cabin">Cabin</label>
+            <select id="cabin" name="cabin">
+              <option value="ECONOMY">Economy &middot; {{ flight.economy_price|money }}</option>
+              {% if flight.business_seats and flight.business_price is not none %}
+                <option value="BUSINESS" {{ 'selected' if search.cabin == 'BUSINESS' }}>Business &middot; {{ flight.business_price|money }}</option>
+              {% endif %}
+            </select>
+          </div>
+        </div>
+        <button class="btn" type="submit">Continue to passenger details</button>
+      </form>
+    {% elif session.role == 'ADMIN' %}
+      <p class="muted">You are logged in as an administrator. Only customers can make bookings.</p>
+      <a class="btn btn-light" href="{{ url_for('admin.flight_passengers', flight_id=flight.flight_id) }}">View passenger list</a>
+    {% else %}
+      <p>Please log in with a customer account to book this flight.</p>
+      <a class="btn" href="{{ url_for('auth.login', next=request.full_path) }}">Log in</a>
+      <a class="btn btn-light" href="{{ url_for('auth.register') }}">Create an account</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <h2>Seat map</h2>
+  {% include "_seatmap.html" %}
+</div>
+{% endblock %}

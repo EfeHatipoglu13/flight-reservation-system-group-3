@@ -1,0 +1,33 @@
+# Flight Reservation System - start everything with:  docker compose up
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: flightdb
+      POSTGRES_USER: flightuser
+      POSTGRES_PASSWORD: flightpass
+    # flight times are stored in Turkiye time
+    command: ["postgres", "-c", "timezone=Europe/Istanbul"]
+    volumes:
+      - ./db/init:/docker-entrypoint-initdb.d:ro   # schema + sample data
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U flightuser -d flightdb"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  web:
+    build: ./app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://flightuser:flightpass@db:5432/flightdb
+    ports:
+      - "80:5000"
+
+volumes:
+  pgdata:

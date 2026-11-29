@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "macros.html" import badge %}
+{% block title %}Passengers of {{ flight.flight_no }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Passenger list &middot; {{ flight.flight_no }} {{ badge(flight.status) }}</h1>
+    <div class="muted">{{ flight.origin_city }} ({{ flight.origin_code }}) &rarr; {{ flight.destination_city }} ({{ flight.destination_code }})
+      &middot; {{ flight.departure_time|dt }} &middot; {{ passengers|length }} of {{ flight.business_seats + flight.economy_seats }} seats sold</div>
+  </div>
+  <a href="{{ url_for('admin.flights') }}">&larr; All flights</a>
+</div>
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>Seat</th><th>Class</th><th>Passenger</th><th>Passport / ID</th><th>Nationality</th><th>Gender</th>
+      <th>Booking ref.</th><th>Booked by</th><th class="right">Price</th></tr></thead>
+    <tbody>
+    {% for p in passengers %}
+      <tr>
+        <td><strong>{{ p.seat_no or '-' }}</strong></td>
+        <td>{{ badge(p.cabin_class) }}</td>
+        <td>{{ p.first_name }} {{ p.last_name }}</td>
+        <td>{{ p.passport_no }}</td>
+        <td>{{ p.nationality }}</td>
+        <td>{{ p.gender }}</td>
+        <td>{{ p.booking_ref }}</td>
+        <td>{{ p.username }}</td>
+        <td class="right nowrap">{{ p.price|money }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="9" class="empty">No confirmed passengers on this flight yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

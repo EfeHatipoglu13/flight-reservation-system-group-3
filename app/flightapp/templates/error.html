@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Error {{ error.code }}{% endblock %}
+{% block content %}
+<div class="card auth-card" style="text-align:center">
+  <h1>{{ error.code or 500 }} &middot; {{ error.name or 'Server error' }}</h1>
+  <p class="muted">{{ error.description or 'Something went wrong. Please try again.' }}</p>
+  <a class="btn" href="{{ url_for('main.index') }}">Go to the home page</a>
+</div>
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% from "macros.html" import hidden_csrf %}
+{% block title %}Book {{ flight.flight_no }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Passenger details</h1>
+    <div class="muted">{{ flight.flight_no }} &middot; {{ flight.origin_city }} ({{ flight.origin_code }}) &rarr;
+      {{ flight.destination_city }} ({{ flight.destination_code }}) &middot; {{ flight.departure_time|dt }}</div>
+  </div>
+  <a href="{{ url_for('main.flight_detail', flight_id=flight.flight_id, pax=pax, cabin=cabin) }}">&larr; Back to flight</a>
+</div>
+
+<form method="post" id="booking-form">
+  {{ hidden_csrf() }}
+  <input type="hidden" name="pax" value="{{ pax }}">
+  <input type="hidden" name="cabin" value="{{ cabin }}">
+
+  <div class="card">
+    <h2>Choose seats <span class="badge badge-{{ cabin }}">{{ cabin }}</span></h2>
+    <p class="small muted">Click a free {{ cabin|lower }} seat to give it to the passenger whose seat box is selected, or pick a seat from the list.</p>
+    {% include "_seatmap.html" %}
+  </div>
+
+  {% for i in range(pax) %}
+  <fieldset class="card">
+    <legend>Passenger {{ i + 1 }}</legend>
+    <div class="grid grid-3">
+      <div class="field"><label for="first_name_{{ i }}">First name</label>
+        <input id="first_name_{{ i }}" name="first_name_{{ i }}" maxlength="50" required value="{{ form.get('first_name_%d' % i, '') }}"></div>
+      <div class="field"><label for="last_name_{{ i }}">Last name</label>
+        <input id="last_name_{{ i }}" name="last_name_{{ i }}" maxlength="50" required value="{{ form.get('last_name_%d' % i, '') }}"></div>
+      <div class="field"><label for="passport_no_{{ i }}">Passport / ID number</label>
+        <input id="passport_no_{{ i }}" name="passport_no_{{ i }}" maxlength="20" required value="{{ form.get('passport_no_%d' % i, '') }}"></div>
+      <div class="field"><label for="nationality_{{ i }}">Nationality</label>
+        <input id="nationality_{{ i }}" name="nationality_{{ i }}" maxlength="40" required value="{{ form.get('nationality_%d' % i, 'Türkiye') }}"></div>
+      <div class="field"><label for="birth_date_{{ i }}">Birth date</label>
+        <input id="birth_date_{{ i }}" type="date" name="birth_date_{{ i }}" required value="{{ form.get('birth_date_%d' % i, '') }}"></div>
+      <div class="grid grid-2">
+        <div class="field"><label for="gender_{{ i }}">Gender</label>
+          <select id="gender_{{ i }}" name="gender_{{ i }}" required>
+            <option value="">-</option>
+            {% for g, label in [('F', 'Female'), ('M', 'Male'), ('X', 'Other')] %}
+              <option value="{{ g }}" {{ 'selected' if form.get('gender_%d' % i) == g }}>{{ label }}</option>
+            {% endfor %}
+          </select></div>
+        <div class="field"><label for="seat_no_{{ i }}">Seat</label>
+          <select id="seat_no_{{ i }}" name="seat_no_{{ i }}" class="seat-select" required>
+            <option value="">-</option>
+            {% for seat in free_seats %}
+              <option value="{{ seat }}" {{ 'selected' if form.get('seat_no_%d' % i) == seat }}>{{ seat }}</option>
+            {% endfor %}
+          </select></div>
+      </div>
+    </div>
+  </fieldset>
+  {% endfor %}
+
+  <div class="grid grid-2">
+    <div class="card">
+      <h2>Payment</h2>
+      <div class="field"><label for="payment_method">Payment method</label>
+        <select id="payment_method" name="payment_method" required>
+          <option value="">Select...</option>
+          {% for m in payment_methods %}
+            <option value="{{ m }}" {{ 'selected' if form.get('payment_method') == m }}>{{ m|pretty }}</option>
+          {% endfor %}
+        </select></div>
+      <p class="note">Payment is simulated for this project: no card information is asked for or stored.</p>
+    </div>
+    <div class="card">
+      <h2>Price summary</h2>
+      <div class="kv"><dt>{{ cabin|capitalize }} fare</dt><dd>{{ price|money }}</dd>
+        <dt>Passengers</dt><dd>&times; {{ pax }}</dd></div>
+      <div class="total-line"><span>Total</span><span>{{ total|money }}</span></div>
+      <div class="form-actions"><button class="btn" type="submit">Confirm and pay</button></div>
+    </div>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Clicking a free seat on the map selects it for the active passenger.
+  (function () {
+    const selects = Array.from(document.querySelectorAll('.seat-select'));
+    let active = selects[0];
+    selects.forEach(s => s.addEventListener('focus', () => { active = s; }));
+    function refresh() {
+      const chosen = selects.map(s => s.value);
+      document.querySelectorAll('button.seat').forEach(b => {
+        b.classList.toggle('selected', chosen.includes(b.dataset.seat));
+      });
+    }
+    document.querySelectorAll('button.seat').forEach(btn => btn.addEventListener('click', () => {
+      const seat = btn.dataset.seat;
+      if (selects.some(s => s.value === seat)) return;          // already given to someone
+      const target = active || selects.find(s => !s.value) || selects[0];
+      target.value = seat;
+      const next = selects.find(s => !s.value);
+      if (next) active = next;
+      refresh();
+    }));
+    selects.forEach(s => s.addEventListener('change', refresh));
+    refresh();
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "macros.html" import badge, hidden_csrf %}
+{% block title %}Manage flights{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Flights</h1><div class="muted">{{ flights|length }} flights in the database.</div></div>
+  <a class="btn" href="{{ url_for('admin.flight_new') }}">+ Add flight</a>
+</div>
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>Flight</th><th>Route</th><th>Departure &rarr; arrival</th><th class="right">Economy / business</th>
+      <th>Sold</th><th>Status</th><th>Managed by</th><th></th></tr></thead>
+    <tbody>
+    {% for f in flights %}
+      <tr>
+        <td><strong>{{ f.flight_no }}</strong><div class="small muted">{{ f.airline_name }}</div></td>
+        <td class="nowrap">{{ f.origin_code }} &rarr; {{ f.destination_code }}</td>
+        <td class="nowrap">{{ f.departure_time|dt }} &rarr; {{ f.arrival_time|hm }}</td>
+        <td class="right nowrap">{{ f.economy_price|money }}<div class="small muted">{{ f.business_price|money }}</div></td>
+        <td class="nowrap">{{ f.business_sold + f.economy_sold }} / {{ f.business_seats + f.economy_seats }}</td>
+        <td>{{ badge(f.status) }}</td>
+        <td class="small">{{ f.manager or '-' }}</td>
+        <td class="actions">
+          <a class="btn btn-light btn-sm" href="{{ url_for('admin.flight_passengers', flight_id=f.flight_id) }}">Passengers</a>
+          <a class="btn btn-light btn-sm" href="{{ url_for('admin.flight_edit', flight_id=f.flight_id) }}">Edit</a>
+          <form method="post" action="{{ url_for('admin.flight_delete', flight_id=f.flight_id) }}" onsubmit="return confirm('Delete flight {{ f.flight_no }}?');">
+            {{ hidden_csrf() }}<button class="btn btn-danger btn-sm" type="submit">Delete</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "macros.html" import hidden_csrf %}
+{% block title %}{{ res.title }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>{{ res.title }}</h1><div class="muted">{{ rows|length }} record(s).</div></div>
+  <a class="btn" href="{{ url_for('admin.resource_new', resource=resource) }}">+ Add {{ res.item }}</a>
+</div>
+<div class="card table-wrap">
+  <table>
+    <thead><tr>{% for col, label in res.columns %}<th>{{ label }}</th>{% endfor %}<th></th></tr></thead>
+    <tbody>
+    {% for row in rows %}
+      <tr>
+        {% for col, label in res.columns %}
+          <td>{% if loop.first %}<strong>{{ row[col] }}</strong>{% else %}{{ row[col] }}{% endif %}</td>
+        {% endfor %}
+        <td class="actions">
+          <a class="btn btn-light btn-sm" href="{{ url_for('admin.resource_edit', resource=resource, key=row[res.key]) }}">Edit</a>
+          <form method="post" action="{{ url_for('admin.resource_delete', resource=resource, key=row[res.key]) }}" onsubmit="return confirm('Delete this {{ res.item }}?');">
+            {{ hidden_csrf() }}<button class="btn btn-danger btn-sm" type="submit">Delete</button>
+          </form>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="{{ res.columns|length + 1 }}" class="empty">No records.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "macros.html" import badge %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Users</h1><div class="muted">APP_USER rows with their ADMIN or CUSTOMER subclass data.</div></div>
+</div>
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>ID</th><th>Username</th><th>Name</th><th>E-mail</th><th>Role</th><th>Staff no / phone</th>
+      <th>Job title / points</th><th class="right">Bookings</th><th>Created</th></tr></thead>
+    <tbody>
+    {% for u in users %}
+      <tr>
+        <td>{{ u.user_id }}</td>
+        <td><strong>{{ u.username }}</strong></td>
+        <td>{{ u.first_name }} {{ u.last_name }}</td>
+        <td>{{ u.email }}</td>
+        <td>{{ badge(u.role) }}</td>
+        <td>{{ u.staff_no if u.role == 'ADMIN' else (u.phone or '-') }}</td>
+        <td>{{ u.job_title if u.role == 'ADMIN' else u.loyalty_points ~ ' points' }}</td>
+        <td class="right">{{ u.bookings if u.role == 'CUSTOMER' else '' }}</td>
+        <td class="nowrap">{{ u.created_at|dt }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="small muted">Passwords are not shown: the database stores only their PBKDF2-SHA256 hashes.</p>
+{% endblock %}

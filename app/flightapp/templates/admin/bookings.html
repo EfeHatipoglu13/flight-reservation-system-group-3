@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "macros.html" import badge, hidden_csrf %}
+{% block title %}All bookings{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Bookings</h1><div class="muted">{{ bookings|length }} booking(s) made by customers.</div></div>
+</div>
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>Ref.</th><th>Customer</th><th>Booked on</th><th>Flights</th><th class="right">Tickets</th>
+      <th class="right">Total</th><th>Payment</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for b in bookings %}
+      <tr>
+        <td><strong>{{ b.booking_ref }}</strong></td>
+        <td>{{ b.customer }}<div class="small muted">{{ b.username }}</div></td>
+        <td class="nowrap">{{ b.booking_date|dt }}</td>
+        <td>{{ b.flights or '-' }}</td>
+        <td class="right">{{ b.tickets }}</td>
+        <td class="right nowrap">{{ b.total_amount|money }}</td>
+        <td class="small">{{ b.payment_method|pretty }}</td>
+        <td>{{ badge(b.status) }}</td>
+        <td class="actions">
+          {% if b.status == 'CONFIRMED' %}
+          <form method="post" action="{{ url_for('admin.booking_cancel', booking_id=b.booking_id) }}" onsubmit="return confirm('Cancel booking {{ b.booking_ref }}?');">
+            {{ hidden_csrf() }}<button class="btn btn-danger btn-sm" type="submit">Cancel</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

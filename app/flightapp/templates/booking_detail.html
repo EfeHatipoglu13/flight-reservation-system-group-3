@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "macros.html" import badge, hidden_csrf %}
+{% block title %}Booking {{ booking.booking_ref }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Booking {{ booking.booking_ref }} {{ badge(booking.status) }}</h1>
+    <div class="muted">Booked on {{ booking.booking_date|dt }} &middot; paid by {{ booking.payment_method|pretty|lower }}</div>
+  </div>
+  <a href="{{ url_for('customer.my_bookings') }}">&larr; My bookings</a>
+</div>
+
+<div class="card table-wrap">
+  <h2>Tickets</h2>
+  <table>
+    <thead><tr><th>Passenger</th><th>Passport / ID</th><th>Flight</th><th>Route</th><th>Departure</th>
+      <th>Class</th><th>Seat</th><th class="right">Price</th></tr></thead>
+    <tbody>
+    {% for t in tickets %}
+      <tr>
+        <td><strong>{{ t.first_name }} {{ t.last_name }}</strong></td>
+        <td>{{ t.passport_no }}</td>
+        <td><a href="{{ url_for('main.flight_detail', flight_id=t.flight_id) }}">{{ t.flight_no }}</a> {{ badge(t.flight_status) }}</td>
+        <td>{{ t.origin_city }} ({{ t.origin_code }}) &rarr; {{ t.destination_city }} ({{ t.destination_code }})</td>
+        <td class="nowrap">{{ t.departure_time|dt }}</td>
+        <td>{{ badge(t.cabin_class) }}</td>
+        <td><strong>{{ t.seat_no or '-' }}</strong></td>
+        <td class="right nowrap">{{ t.price|money }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <div class="total-line"><span>Total</span><span>{{ booking.total_amount|money }}</span></div>
+</div>
+
+{% if booking.status == 'CONFIRMED' and booking.all_future %}
+<div class="card">
+  <h2>Cancel booking</h2>
+  <p class="muted">Cancelling releases all seats of this booking. This cannot be undone.</p>
+  <form method="post" action="{{ url_for('customer.cancel_booking', booking_id=booking.booking_id) }}" onsubmit="return confirm('Do you really want to cancel booking {{ booking.booking_ref }}?');">
+    {{ hidden_csrf() }}
+    <button class="btn btn-danger" type="submit">Cancel this booking</button>
+  </form>
+</div>
+{% elif booking.status == 'CANCELLED' %}
+<div class="card">
+  <p class="muted">This booking was cancelled; its seats were released. You can remove it from your history.</p>
+  <form method="post" action="{{ url_for('customer.delete_booking', booking_id=booking.booking_id) }}" onsubmit="return confirm('Remove this booking from your history?');">
+    {{ hidden_csrf() }}
+    <button class="btn btn-danger" type="submit">Remove from history</button>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

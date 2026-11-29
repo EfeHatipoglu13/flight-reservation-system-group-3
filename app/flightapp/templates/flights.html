@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "macros.html" import search_form, flight_card %}
+{% block title %}Find flights{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Find flights</h1>
+  <p>{{ flights|length }} flight(s) found
+    {%- if search.origin %} from <strong>{{ search.origin }}</strong>{% endif %}
+    {%- if search.destination %} to <strong>{{ search.destination }}</strong>{% endif %}
+    {%- if search.date %} on <strong>{{ search.date }}</strong>{% endif %}
+    &middot; {{ search.pax }} passenger(s), {{ search.cabin|lower }}</p>
+  {{ search_form(airports, search) }}
+</section>
+
+{% for f in flights %}
+  {{ flight_card(f, search) }}
+{% else %}
+  <div class="card empty">No flights match your search. Try another date or leave a field empty.</div>
+{% endfor %}
+{% endblock %}

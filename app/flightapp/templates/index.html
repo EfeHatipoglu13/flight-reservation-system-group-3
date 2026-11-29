@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "macros.html" import search_form, flight_card %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Where would you like to fly?</h1>
+  <p>Search domestic and international flights, choose your seat and manage your bookings online.</p>
+  {{ search_form(airports, search) }}
+</section>
+
+<div class="page-head">
+  <h2>Upcoming flights</h2>
+  <a href="{{ url_for('main.search') }}">See all flights &rarr;</a>
+</div>
+{% for f in flights %}
+  {{ flight_card(f, search) }}
+{% else %}
+  <div class="card empty">There are no upcoming flights at the moment.</div>
+{% endfor %}
+{% endblock %}

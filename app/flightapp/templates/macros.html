@@ -1,0 +1,80 @@
+{% macro badge(value) -%}
+  <span class="badge badge-{{ value }}">{{ value }}</span>
+{%- endmacro %}
+
+{% macro hidden_csrf() -%}
+  <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+{%- endmacro %}
+
+{% macro search_form(airports, search, light=False) -%}
+<form class="search-form" method="get" action="{{ url_for('main.search') }}">
+  <div>
+    <label for="origin">From</label>
+    <select id="origin" name="origin">
+      <option value="">Any airport</option>
+      {% for a in airports %}
+        <option value="{{ a.airport_code }}" {{ 'selected' if search.origin == a.airport_code }}>{{ a.city }} ({{ a.airport_code }})</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="destination">To</label>
+    <select id="destination" name="destination">
+      <option value="">Any airport</option>
+      {% for a in airports %}
+        <option value="{{ a.airport_code }}" {{ 'selected' if search.destination == a.airport_code }}>{{ a.city }} ({{ a.airport_code }})</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="date">Date</label>
+    <input id="date" type="date" name="date" value="{{ search.date }}">
+  </div>
+  <div>
+    <label for="pax">Passengers</label>
+    <select id="pax" name="pax">
+      {% for n in range(1, 5) %}<option value="{{ n }}" {{ 'selected' if search.pax == n }}>{{ n }}</option>{% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="cabin">Cabin</label>
+    <select id="cabin" name="cabin">
+      <option value="ECONOMY" {{ 'selected' if search.cabin == 'ECONOMY' }}>Economy</option>
+      <option value="BUSINESS" {{ 'selected' if search.cabin == 'BUSINESS' }}>Business</option>
+    </select>
+  </div>
+  <div><button class="btn" type="submit">Search</button></div>
+</form>
+{%- endmacro %}
+
+{% macro flight_card(f, search) -%}
+{% set eco_left = f.economy_seats - f.economy_sold %}
+{% set bus_left = f.business_seats - f.business_sold %}
+<div class="card flight-row">
+  <div>
+    <div class="flight-no">{{ f.flight_no }}</div>
+    <div class="small muted">{{ f.airline_name }}</div>
+    <div class="small muted">{{ f.model }}</div>
+  </div>
+  <div class="route">
+    <div><div class="time">{{ f.departure_time|hm }}</div><div class="code">{{ f.origin_code }} &middot; {{ f.origin_city }}</div></div>
+    <div class="line">{{ f.duration_min|duration }}</div>
+    <div class="right"><div class="time">{{ f.arrival_time|hm }}</div><div class="code">{{ f.destination_code }} &middot; {{ f.destination_city }}</div></div>
+  </div>
+  <div>
+    <div class="small">{{ f.departure_time.strftime('%a, %d %b %Y') }}</div>
+    {{ badge(f.status) }}
+  </div>
+  <div>
+    {% if search.cabin == 'BUSINESS' and f.business_price is not none and f.business_seats > 0 %}
+      <div class="price">{{ f.business_price|money }}</div>
+      <div class="seats-left">Business &middot; {{ bus_left }} seats left</div>
+    {% else %}
+      <div class="price">{{ f.economy_price|money }}</div>
+      <div class="seats-left">Economy &middot; {{ eco_left }} seats left
+        {% if search.cabin == 'BUSINESS' %}<br><em>no business cabin</em>{% endif %}</div>
+    {% endif %}
+  </div>
+  <div><a class="btn" href="{{ url_for('main.flight_detail', flight_id=f.flight_id, pax=search.pax, cabin=search.cabin) }}">Select</a></div>
+</div>
+{%- endmacro %}

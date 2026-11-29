@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "macros.html" import hidden_csrf %}
+{% block title %}Sign up{% endblock %}
+{% block content %}
+<div class="card auth-card" style="max-width:560px">
+  <h1>Create a customer account</h1>
+  <p class="muted">After signing up you can book flights and manage your reservations.</p>
+  <form method="post">
+    {{ hidden_csrf() }}
+    <div class="grid grid-2">
+      <div class="field"><label for="first_name">First name</label>
+        <input id="first_name" name="first_name" maxlength="50" required value="{{ form.get('first_name', '') }}"></div>
+      <div class="field"><label for="last_name">Last name</label>
+        <input id="last_name" name="last_name" maxlength="50" required value="{{ form.get('last_name', '') }}"></div>
+    </div>
+    <div class="grid grid-2">
+      <div class="field"><label for="username">Username</label>
+        <input id="username" name="username" maxlength="30" required pattern="[A-Za-z0-9._\-]{3,30}" value="{{ form.get('username', '') }}"></div>
+      <div class="field"><label for="email">E-mail</label>
+        <input id="email" type="email" name="email" maxlength="100" required value="{{ form.get('email', '') }}"></div>
+    </div>
+    <div class="grid grid-2">
+      <div class="field"><label for="phone">Phone (optional)</label>
+        <input id="phone" name="phone" maxlength="20" value="{{ form.get('phone', '') }}"></div>
+      <div class="field"><label for="birth_date">Birth date (optional)</label>
+        <input id="birth_date" type="date" name="birth_date" value="{{ form.get('birth_date', '') }}"></div>
+    </div>
+    <div class="grid grid-2">
+      <div class="field"><label for="password">Password (min. 8 characters)</label>
+        <input id="password" type="password" name="password" minlength="8" required autocomplete="new-password"></div>
+      <div class="field"><label for="confirm">Repeat password</label>
+        <input id="confirm" type="password" name="confirm" minlength="8" required autocomplete="new-password"></div>
+    </div>
+    <div class="form-actions"><button class="btn" type="submit">Sign up</button></div>
+  </form>
+  <p class="small">Already registered? <a href="{{ url_for('auth.login') }}">Log in</a>.</p>
+</div>
+{% endblock %}

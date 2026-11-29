@@ -1,0 +1,37 @@
+{# Seat map: the aircraft seen from above, nose on the left. Expects `seat_columns` and `interactive`. #}
+<div class="seatmap">
+  <table>
+    <tr>
+      <th></th>
+      {% for col in seat_columns %}<th>{{ col.row }}</th>{% endfor %}
+    </tr>
+    {% for letter in ['F', 'E', 'D', None, 'C', 'B', 'A'] %}
+      {% if letter is none %}
+        <tr class="aisle"><td></td>{% for col in seat_columns %}<td></td>{% endfor %}</tr>
+      {% else %}
+        <tr>
+          <td class="letter">{{ letter }}</td>
+          {% for col in seat_columns %}
+            {% set cell = col.cells[letter] %}
+            <td>
+              {% if cell %}
+                {% set cls = 'seat ' ~ ('business ' if col.cabin == 'BUSINESS' else '') ~ ('taken' if cell.taken else 'free') %}
+                {% if interactive and not cell.taken and col.cabin == cabin %}
+                  <button type="button" class="{{ cls }}" data-seat="{{ cell.label }}" title="{{ cell.label }}">{{ letter }}</button>
+                {% else %}
+                  <span class="{{ cls }}" style="display:inline-block" title="{{ cell.label }}{{ ' (taken)' if cell.taken }}">{{ letter }}</span>
+                {% endif %}
+              {% endif %}
+            </td>
+          {% endfor %}
+        </tr>
+      {% endif %}
+    {% endfor %}
+  </table>
+</div>
+<div class="legend">
+  <span><span class="seat business">&nbsp;</span>Business</span>
+  <span><span class="seat">&nbsp;</span>Economy</span>
+  <span><span class="seat taken">&nbsp;</span>Taken</span>
+  {% if interactive %}<span><span class="seat selected">&nbsp;</span>Selected</span>{% endif %}
+</div>

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "macros.html" import hidden_csrf %}
+{% set heading = ('Add ' if is_new else 'Edit ') ~ res.item %}
+{% block title %}{{ heading|capitalize }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ heading|capitalize }}</h1>
+  <a href="{{ url_for('admin.resource_list', resource=request.view_args.resource) }}">&larr; {{ res.title }}</a>
+</div>
+<form class="card" method="post" style="max-width:560px">
+  {{ hidden_csrf() }}
+  {% for f in res.fields %}
+    {% set value = record.get(f.name) %}
+    <div class="field">
+      <label for="{{ f.name }}">{{ f.label }}</label>
+      {% if f.type == 'select' %}
+        <select id="{{ f.name }}" name="{{ f.name }}" required>
+          <option value="">Select...</option>
+          {% for o in options[f.name] %}
+            <option value="{{ o.value }}" {{ 'selected' if value|string == o.value|string }}>{{ o.label }}</option>
+          {% endfor %}
+        </select>
+      {% else %}
+        <input id="{{ f.name }}" name="{{ f.name }}" type="{{ f.type or 'text' }}" required
+               {% if f.maxlength %}maxlength="{{ f.maxlength }}"{% endif %}
+               {% if f.pattern %}pattern="{{ f.pattern }}"{% endif %}
+               {% if f.min is defined %}min="{{ f.min }}"{% endif %}
+               {% if f.max is defined %}max="{{ f.max }}"{% endif %}
+               value="{{ value if value is not none else '' }}">
+      {% endif %}
+    </div>
+  {% endfor %}
+  <div class="form-actions">
+    <button class="btn" type="submit">Save</button>
+    <a class="btn btn-light" href="{{ url_for('admin.resource_list', resource=request.view_args.resource) }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "macros.html" import badge, hidden_csrf %}
+{% block title %}My bookings{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>My bookings</h1><div class="muted">All reservations made with your account.</div></div>
+  <a class="btn" href="{{ url_for('main.search') }}">Book a new flight</a>
+</div>
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>Booking ref.</th><th>Booked on</th><th>Flights</th><th>First departure</th>
+      <th class="right">Tickets</th><th class="right">Total</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for b in bookings %}
+      <tr>
+        <td><a href="{{ url_for('customer.booking_detail', booking_id=b.booking_id) }}"><strong>{{ b.booking_ref }}</strong></a></td>
+        <td class="nowrap">{{ b.booking_date|dt }}</td>
+        <td>{{ b.flights or '-' }}</td>
+        <td class="nowrap">{{ b.first_departure|dt }}</td>
+        <td class="right">{{ b.tickets }}</td>
+        <td class="right nowrap">{{ b.total_amount|money }}</td>
+        <td>{{ badge(b.status) }}</td>
+        <td class="actions">
+          <a class="btn btn-light btn-sm" href="{{ url_for('customer.booking_detail', booking_id=b.booking_id) }}">Details</a>
+          {% if b.status == 'CANCELLED' %}
+          <form method="post" action="{{ url_for('customer.delete_booking', booking_id=b.booking_id) }}" onsubmit="return confirm('Remove this cancelled booking from your history?');">
+            {{ hidden_csrf() }}<button class="btn btn-danger btn-sm" type="submit">Remove</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="8" class="empty">You have no bookings yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

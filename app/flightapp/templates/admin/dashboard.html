@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% from "macros.html" import badge %}
+{% block title %}Admin dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Dashboard</h1><div class="muted">Overview of flights, bookings and revenue.</div></div>
+  <a class="btn" href="{{ url_for('admin.flight_new') }}">+ Add flight</a>
+</div>
+
+<div class="grid grid-5" style="margin-bottom:1.1rem">
+  <div class="stat"><div class="label">Upcoming flights</div><div class="value">{{ stats.upcoming_flights }}</div></div>
+  <div class="stat"><div class="label">Confirmed bookings</div><div class="value">{{ stats.confirmed_bookings }}</div></div>
+  <div class="stat"><div class="label">Tickets sold</div><div class="value">{{ stats.tickets_sold }}</div></div>
+  <div class="stat"><div class="label">Customers</div><div class="value">{{ stats.customers }}</div></div>
+  <div class="stat"><div class="label">Revenue</div><div class="value" style="font-size:1.25rem">{{ stats.revenue|money }}</div></div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card table-wrap">
+    <h2>Seat occupancy of upcoming flights</h2>
+    <table>
+      <thead><tr><th>Flight</th><th>Route</th><th>Departure</th><th>Sold</th><th></th></tr></thead>
+      <tbody>
+      {% for f in occupancy %}
+        {% set pct = (100 * f.sold / f.capacity) if f.capacity else 0 %}
+        <tr>
+          <td><a href="{{ url_for('admin.flight_passengers', flight_id=f.flight_id) }}"><strong>{{ f.flight_no }}</strong></a></td>
+          <td>{{ f.origin_code }} &rarr; {{ f.destination_code }}</td>
+          <td class="nowrap">{{ f.departure_time|dt }}</td>
+          <td class="nowrap">{{ f.sold }} / {{ f.capacity }}</td>
+          <td><div class="bar"><span style="width: {{ [pct, 2]|max if f.sold else 0 }}%"></span></div></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5" class="empty">No upcoming flights.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div>
+    <div class="card table-wrap">
+      <h2>Revenue by airline</h2>
+      <table>
+        <thead><tr><th>Airline</th><th class="right">Tickets</th><th class="right">Revenue</th></tr></thead>
+        <tbody>
+        {% for r in revenue_by_airline %}
+          <tr><td>{{ r.airline_name }}</td><td class="right">{{ r.tickets_sold }}</td><td class="right nowrap">{{ r.total_revenue|money }}</td></tr>
+        {% else %}
+          <tr><td colspan="3" class="empty">No tickets sold yet.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="card table-wrap">
+      <h2>Latest bookings</h2>
+      <table>
+        <thead><tr><th>Ref.</th><th>Customer</th><th>Date</th><th class="right">Total</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for b in recent %}
+          <tr><td><strong>{{ b.booking_ref }}</strong></td><td>{{ b.customer }}</td><td class="nowrap">{{ b.booking_date.strftime('%d %b %Y') }}</td>
+            <td class="right nowrap">{{ b.total_amount|money }}</td><td>{{ badge(b.status) }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
