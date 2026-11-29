@@ -1,4 +1,4 @@
-# Flight Reservation System – CMPE341 Group X
+# Flight Reservation System – CMPE341 Group 3
 
 **Live:** https://cmpe341hw.online (server IP: http://16.171.139.113)
 
