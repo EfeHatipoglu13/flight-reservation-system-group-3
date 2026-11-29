@@ -1,12 +1,14 @@
 # Flight Reservation System – CMPE341 Group X
 
+**Live:** https://cmpe341hw.online (server IP: http://16.171.139.113)
+
 Start the database (tables + sample data) and the web application:
 
 ```bash
 docker compose up
 ```
 
-Address: **http://localhost** (on the server: `http://<server-public-ip>`)
+Address: **http://localhost**
 
 | Role     | Username   | Password       |
 |----------|------------|----------------|
